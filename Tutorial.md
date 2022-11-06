@@ -308,7 +308,7 @@ node.label.size = size of the node labels, passed to the cex function of ape::no
 ![](/pics/az-example-plot.svg)
 
 
-## 4) Alignment and genetree dataset filtration 
+# Mini-Vignette: Alignment and genetree dataset filtration 
 
 The anomaly zone occurs when there are extreme cases of ILS and the most common gene tree topology does not match the true species tree. Species tree methods are designed to take into account ILS, however, they were not designed to take gene tree estimation error into account. The publication that introduces this R package shows that filtering of gene trees based on features of the alignment can result in better supported species trees and less gene tree species discordance. Importantly, filtering can aid in removing anomaly zones from species trees. 
 
@@ -505,126 +505,5 @@ overwrite: overwrite = TRUE to overwrite existing files
 quiet: TRUE hides the screen output from astral
 threads: the number of threads to used, passed to IQTREE
 ```
-
-
-## 5) Testing effectiveness of filtering on anomaly zone
-
-1) Now that alignment and filtration statistics have been calculated and filtered ASTRAL-III trees have been estimated, this collection of data can be analyzed together. First the necessary directory paths can be put into character vectors:
-
-```r
-work.dir = "WorkingDirectory"
-astral.dir = "filtered-astral"
-setwd(work.dir)
-```
-
-The working directory "work.dir" is the main project folder. The "astral.dir" is the directory of filtered astral datasets saved in the "output.dir" in Step 6 above ("filtered-astral"). 
-
-
-2) The goal of the next step will be to target and obtain results for specific nodes or clades. To pull results from specific clades, first create an R list object. Include all taxa in the tree from each clade in each list object position, and name the list to correspond to the desired clade names. An example is show below: 
-
-```r
-#outgroups
-outgroup.taxa = c("Outgroup_genus_1", "Outgroup_genus_2")
-
-#Set up a list of your clades of interest
-taxa.set = list()
-taxa.set[[1]] = c("Genus_species_1", "Genus_species_2", "Genus_species_3")
-taxa.set[[2]] = c("Genus_species_1", "Genus_species_2")
-taxa.set[[3]] = c("Genus_species_1", "Genus_species_2", "Genus_species_3", "Genus_species_4")
-names(taxa.set) = c("node1", "node2", "node3")
-```
-
-3) Load in the alignment and filtered summary data calculated in the previous section using "read.csv". 
-
-
-```r
-align.summary = read.csv("alignment_summary.csv")
-filt.summary = read.csv("filter_summary.csv")
-```
-
-4) Once the input data is ready, run the filterAnomalies function to collect anomaly and erroneous zone data from all the filtered datasets. This data is calculated across all filtration replicates across all branches and nodes in the tree. 
-
-```r
-#Estimated run time: 1 minute
-anomaly.data = filterAnomalies(astral.directory = astral.dir,
-                               outgroups = outgroup.taxa,
-                               filter.data = filt.summary)
-```
-
-Parameter explanations: 
-
-```r
-astral.directory: directory of filtered astral results
-outgroups: outgroups to root your tree
-filter.data: your master filtered dataset summary stats
-
-```
-
-5) Next, to obtain concordance factors data from the filtered datasets, run the filterConcordance function. The resulting table will contain the site and gene concordance factors calculated for each node across all the filtration replicates. These data.frames from filterAnomalies and filterConcordance can be used for other analyses. 
-
-```r
-#Estimated run time: 1 minute
-concord.data = filterConcordance(input.dir = "concordance-factors",
-                                 clade.list = taxa.set,
-                                 outgroups  = outgroup.taxa)
-```
-
-Parameter explanations: 
-
-```r
-input.dir: directory of concordance factor data generated from the filtered datasets
-clade.list: a named list of clades of interest to test for concordance factors
-outgroups: outgroups to root the tree
-```
-
-6) Finally, with the "bestFilterTrees" function, the optimal single or multiple best trees from the filtration replications can be saved separately to file for use in publications and for other analyses. 
-
-```r
-#### Pull out best tree
-bestFilterTrees(anomaly.zone.data = anomaly.data,
-                concordance.factors.data = concord.data,
-                output.dir = "best-trees",
-                min.trees = 20,
-                fewest.anomaly.zones = TRUE,
-                highest.gene.cf = TRUE,
-                highest.post.prob = TRUE,
-                all.datasets = TRUE,
-                top.best = 1)
-```
-
-Parameter explanations: 
-
-```r
-anomaly.zone.data: table output from the filterAnomalies function
-concordance.factors.data:  table output from the filterConcordance function
-output.dir: the name of the output directory to save the plots if TRUE above
-single.best: saves a pdf of the single best tree
-top.best: saves the top five best trees
-all.datasets: TRUE for top five for each datasets FALSE for top five across all datasets
-fewest.anomaly.zones: TRUE to return the trees with the fewest anomaly zones
-highest.post.prob: TRUE to return the trees with the highest mean posterior probability
-highest.gene.cf: TRUE to return the trees with the highest mean gene concordance factors
-min.trees: minimum number of trees to keep a filtration replicate. Default: 10
-```
-
-
-This R package is meant to facilitate ASTRAL-III analyses and provide easy R plotting. The package helps prepare analyses from a folder of gene trees, runs astral from R, and creates a new S4 object type "AstralPlane" for easily analyzing the output from ASTRAL-III. The packageprovides several different types of plots, from pie charts on phylogenetic trees representing the quartet frequencies to plotting the gene tree frequencies as far plots. 
-
-![](/pics/header_plot.svg)
-
-This package is still in beta testing phase, and more features and expanded functionality will be added in the future. Now, the package can run a standard ASTRAL-III analysis, read in the analysis results, and create pie-chart tree plots. The goal is for this R package to have the same functionality as DiscoVista (https://github.com/esayyari/DiscoVista) plus additional tools, plotting, and quality of life improvements, but within the R environment. 
-
-If you find any issues with something not working, or you would like features to be added, go to issues in the top menu bar and submit them. 
-
-For now, you can cite the R package by linking to this GitHub if you use it. 
-
-Features coming soon:
-  1) Branch barplots (alternative to pie charts)
-  2) Occupancy plots
-  3) Discordance analyses
-  4) Relative gene tree frequency analysis
-  5) IQTree concordance factor interface and import
-
-
 
 More coming soon!
