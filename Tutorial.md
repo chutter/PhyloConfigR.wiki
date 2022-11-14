@@ -1,13 +1,13 @@
 
 # Contents
 
-1) Installation
-2) Setting up R environment
-3) Detecting the anomaly zone
-4) Alignment and genetree dataset filtration 
-5) Testing effectiveness of filtering on anomaly zone
-6) Plot filtering anomaly zone results
+A) ASTRAL-III setup and analysis
+B) ASTRAL-III batch analysis
+C) Alignment and genetree dataset filtration 
+D) Detecting and plotting the anomaly zone
 
+
+## A) ASTRAL-III setup, analysis, and batch analysis
 
 I have included an R script in the main repository with some examples. It is also described here in detail. 
 
@@ -151,9 +151,9 @@ pie.chart.size: size of pie chart, passed to edgelabel plotting function
 ![](/pics/header_plot.svg)
 
 
-# Mini-Vignette: Many dataset example 
+## B) ASTRAL-III batch analysis
 
-This section is a summary of using the AstralPlane package for batch ASTRAL-III data analysis, which incorporates the previous functions in a wrapper to analyze across multiple datasets. By multiple datasets, this means any sets of data you would like to analyze separately, such as exons, introns or UCEs. 
+This section is a summary of batch ASTRAL-III data analysis, which incorporates the previous functions in a wrapper to analyze across multiple datasets. By multiple datasets, this means any sets of data you would like to analyze separately, such as exons, introns or UCEs. 
 
 1). To begin, the working directory and paths can be setup like in the previous section
 
@@ -237,78 +237,7 @@ for (i in 1:length(datasets)){
 ```
 
 
-# Mini-Vignette: Detecting and plotting the anomaly zone
-
-1) To detect the anomaly zone, you need a species tree estimated with coalescent branch lengths, where ASTRAL-III will provide this for you. As input into ASTRAL-III, you will need gene trees estimated separately for each alignment marker in your dataset. The R package AstralPlane provides some R functions that will streamline your data analysis pipeline:
-  a. alignment and gene concatenation
-  b. Within gene tree filtering (collapsing nodes with low support, taxa removal)
-  c. Prepare gene trees for input into ASTRAL-III
-  d. A wrapper to run ASTRAL-III and import results into R
-  e. Plotting and results viewing
-
-Instructions can be found here: https://github.com/chutter/AstralPlane
-
-Once you have a species tree through AstralPlane or on your own, you can import this species tree into R. 
-
-2) Create a set of character variables with the path to your tree file. Also indicate your outgroups for rooting the tree. Finally, the save.name is the desired output save name. 
-
-```r
-tree.file.path = "/Trees/test-tree.tre"
-outgroups = c("Species_A", "Species_B")
-save.name = "test-dataset"
-```
-
-3) Next, read the tree file into R, where the read.tree function from ape works to read in trees from ASTRAL-III. Alternatively, the file path to the tree file can be input directly into the "tree" parameter in the anomalyZone function and the function will read the tree. 
-
-
-```r
-test.tree = ape::read.tree(tree.file.path)
-anom.data = anomalyZone(tree = test.tree,
-                        outgroups = outgroup.taxa)
-```
-
-Alternatively, to read the file in directly from a file path:
-
-```r
-anom.data = anomalyZone(tree = tree.file.path,
-                        outgroups = outgroup.taxa)
-```
-
-Parameter explanations: 
-
-```r
-tree = tree file from ASTRAL-III read into R as a phylo object or a file path to this tree. 
-outgroups = your outgroup taxa for rooting the tree
-```
-
-4) When you have collected the data for the anomaly zone across the tree, you can view the data.frame that contains the nodes and branches where the anomaly zone was detected. Additionally, you can plot the results on the phylogenetic tree: 
-
-```r
-#Estimated run time: 1 second
-plot.anomalyZone(tree = uce.tree,
-                 data = anom.data,
-                 outgroups = outgroup.taxa,
-                 save.file = NULL,
-                 tip.label.size = 0.5,
-                 node.label.size = 1,
-                 edge.width = 3)
-```
-
-Parameter explanations: 
-
-```r
-tree = tree file from ASTRAL-III read into R as a phylo object or a file path to a tree file
-data = the output data.frame from the anomalyZone function
-outgroups = your outgroup taxa for rooting the tree
-save.file = NULL or blank to not save a file; otherwise file name to save PDF
-tip.label.size = size of the tip labels, passed to the cex function of ape::plot
-node.label.size = size of the node labels, passed to the cex function of ape::nodelabels
-```
-
-![](/pics/az-example-plot.svg)
-
-
-# Mini-Vignette: Alignment and genetree dataset filtration 
+## C) Alignment and genetree dataset filtration 
 
 The anomaly zone occurs when there are extreme cases of ILS and the most common gene tree topology does not match the true species tree. Species tree methods are designed to take into account ILS, however, they were not designed to take gene tree estimation error into account. The publication that introduces this R package shows that filtering of gene trees based on features of the alignment can result in better supported species trees and less gene tree species discordance. Importantly, filtering can aid in removing anomaly zones from species trees. 
 
@@ -505,5 +434,78 @@ overwrite: overwrite = TRUE to overwrite existing files
 quiet: TRUE hides the screen output from astral
 threads: the number of threads to used, passed to IQTREE
 ```
+
+
+## D) Detecting the anomaly zone
+
+1) To detect the anomaly zone, you need a species tree estimated with coalescent branch lengths, where ASTRAL-III will provide this for you. As input into ASTRAL-III, you will need gene trees estimated separately for each alignment marker in your dataset. The R package AstralPlane provides some R functions that will streamline your data analysis pipeline:
+  a. alignment and gene concatenation
+  b. Within gene tree filtering (collapsing nodes with low support, taxa removal)
+  c. Prepare gene trees for input into ASTRAL-III
+  d. A wrapper to run ASTRAL-III and import results into R
+  e. Plotting and results viewing
+
+Instructions can be found here: https://github.com/chutter/AstralPlane
+
+Once you have a species tree through AstralPlane or on your own, you can import this species tree into R. 
+
+2) Create a set of character variables with the path to your tree file. Also indicate your outgroups for rooting the tree. Finally, the save.name is the desired output save name. 
+
+```r
+tree.file.path = "/Trees/test-tree.tre"
+outgroups = c("Species_A", "Species_B")
+save.name = "test-dataset"
+```
+
+3) Next, read the tree file into R, where the read.tree function from ape works to read in trees from ASTRAL-III. Alternatively, the file path to the tree file can be input directly into the "tree" parameter in the anomalyZone function and the function will read the tree. 
+
+
+```r
+test.tree = ape::read.tree(tree.file.path)
+anom.data = anomalyZone(tree = test.tree,
+                        outgroups = outgroup.taxa)
+```
+
+Alternatively, to read the file in directly from a file path:
+
+```r
+anom.data = anomalyZone(tree = tree.file.path,
+                        outgroups = outgroup.taxa)
+```
+
+Parameter explanations: 
+
+```r
+tree = tree file from ASTRAL-III read into R as a phylo object or a file path to this tree. 
+outgroups = your outgroup taxa for rooting the tree
+```
+
+4) When you have collected the data for the anomaly zone across the tree, you can view the data.frame that contains the nodes and branches where the anomaly zone was detected. Additionally, you can plot the results on the phylogenetic tree: 
+
+```r
+#Estimated run time: 1 second
+plot.anomalyZone(tree = uce.tree,
+                 data = anom.data,
+                 outgroups = outgroup.taxa,
+                 save.file = NULL,
+                 tip.label.size = 0.5,
+                 node.label.size = 1,
+                 edge.width = 3)
+```
+
+Parameter explanations: 
+
+```r
+tree = tree file from ASTRAL-III read into R as a phylo object or a file path to a tree file
+data = the output data.frame from the anomalyZone function
+outgroups = your outgroup taxa for rooting the tree
+save.file = NULL or blank to not save a file; otherwise file name to save PDF
+tip.label.size = size of the tip labels, passed to the cex function of ape::plot
+node.label.size = size of the node labels, passed to the cex function of ape::nodelabels
+```
+
+![](/pics/az-example-plot.svg)
+
+
 
 More coming soon!
