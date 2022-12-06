@@ -4,7 +4,6 @@
 A) ASTRAL-III setup and analysis
 B) ASTRAL-III batch analysis
 C) Alignment and genetree dataset filtration 
-D) Detecting and plotting the anomaly zone
 
 
 ## A) ASTRAL-III setup, analysis, and batch analysis
@@ -14,8 +13,8 @@ I have included an R script in the main repository with some examples. It is als
 1) first install and load the R package. Its a good idea to install new (or check) every time as this package is being updated frequently. 
 
 ```r
-devtools::install_github("chutter/AstralPlane")
-library(AstralPlane)
+devtools::install_github("chutter/PhyloConfigR")
+library(PhyloConfigR)
 
 ```
 
@@ -158,7 +157,7 @@ This section is a summary of batch ASTRAL-III data analysis, which incorporates 
 1). To begin, the working directory and paths can be setup like in the previous section
 
 ```r
-library(AstralPlane)
+library(PhyloConfigR)
 astral.path = "/usr/local/bin/Astral-5-14/astral.5.14.2.jar"
 
 work.dir = "/Test_Astral"
@@ -245,6 +244,7 @@ The anomaly zone occurs when there are extreme cases of ILS and the most common 
 
 
 ```r
+library(PhyloConfigR)
 work.dir = "WorkingDirectory"
 tree.files = "WorkingDirectory/gene-trees"
 align.files = "WorkingDirectory/alignments"
@@ -253,9 +253,7 @@ align.files = "WorkingDirectory/alignments"
 2) Next, you will want to select your filters to use, adjusted to the features of your dataset. Here is an example: 
 
 ```r
-filter.length = c(100, 200, 300, 400, 500, 600, 700, 800, 900, 1000,
-                  1100, 1200, 1300, 1400, 1500, 1600, 1700, 1800, 1900, 2000,
-                  2100, 2200, 2300, 2400, 2500) #number of base pairs
+filter.length = c(100, 500, 1000, 1500, 2000, 2500) #number of base pairs
 filter.sample = c(0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1) #proportion samples
 filter.prop.pis = c(0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1) #proportion pis
 filter.count.pis = c(10, 50, 100, 150, 200, 250, 300, 350, 400, 450, 500) #count of pis
@@ -386,14 +384,14 @@ remove.node.labels: strips trees of node labels if downstream analyses give you 
 
 ```r
 #Estimated run time: hours, depending on how many filters selected
-AstralPlane::astralRunner(concat.genetree.folder = "filtered-genetrees-concatenated",
-                          output.dir = "filtered-astral",
-                          overwrite = TRUE,
-                          astral.path = astral.path,
-                          astral.t = 2,
-                          quiet = TRUE,
-                          multi.thread = TRUE,
-                          memory = "8g")               
+astralRunner(concat.genetree.folder = "filtered-genetrees-concatenated",
+             output.dir = "filtered-astral",
+             overwrite = TRUE,
+             astral.path = astral.path,
+             astral.t = 2,
+             quiet = TRUE,
+             multi.thread = TRUE,
+             memory = "8g")               
 ```
 
 Parameter explanations: 
@@ -412,14 +410,14 @@ memory: memory value to be passed to java. Should be in "Xg" format, X = an inte
 8) Finally, concordance factors from IQTREE 2 can be computed on the species tree using the filtered gene trees, filtered alignments, and their corresponding species trees. The concordance factors for sites and genes will computed for every node in every filtered replicate, and these results can be plotted in the next section to display how filtering affects concordance factors across the entire tree or a focal node. 
 
 ```r
-AstralPlane::concordanceRunner(alignment.dir = "filtered-alignments-concatenated",
-                               species.tree.dir = "filtered-Astral",
-                               genetree.dir = "filtered-genetrees-concatenated",
-                               output.dir = "concordance-factors",
-                               iqtree.path = "iqtree2",
-                               overwrite = TRUE,
-                               quiet = TRUE,
-                               threads  = 6)         
+concordanceRunner(alignment.dir = "filtered-alignments-concatenated",
+                  species.tree.dir = "filtered-Astral",
+                  genetree.dir = "filtered-genetrees-concatenated",
+                  output.dir = "concordance-factors",
+                  iqtree.path = "iqtree2",
+                  overwrite = TRUE,
+                  quiet = TRUE,
+                  threads  = 6)         
 ```
 
 Parameter explanations: 
@@ -436,75 +434,6 @@ threads: the number of threads to used, passed to IQTREE
 ```
 
 
-## D) Detecting the anomaly zone
-
-1) To detect the anomaly zone, you need a species tree estimated with coalescent branch lengths, where ASTRAL-III will provide this for you. As input into ASTRAL-III, you will need gene trees estimated separately for each alignment marker in your dataset. The R package AstralPlane provides some R functions that will streamline your data analysis pipeline:
-  a. alignment and gene concatenation
-  b. Within gene tree filtering (collapsing nodes with low support, taxa removal)
-  c. Prepare gene trees for input into ASTRAL-III
-  d. A wrapper to run ASTRAL-III and import results into R
-  e. Plotting and results viewing
-
-Instructions can be found here: https://github.com/chutter/AstralPlane
-
-Once you have a species tree through AstralPlane or on your own, you can import this species tree into R. 
-
-2) Create a set of character variables with the path to your tree file. Also indicate your outgroups for rooting the tree. Finally, the save.name is the desired output save name. 
-
-```r
-tree.file.path = "/Trees/test-tree.tre"
-outgroups = c("Species_A", "Species_B")
-save.name = "test-dataset"
-```
-
-3) Next, read the tree file into R, where the read.tree function from ape works to read in trees from ASTRAL-III. Alternatively, the file path to the tree file can be input directly into the "tree" parameter in the anomalyZone function and the function will read the tree. 
-
-
-```r
-test.tree = ape::read.tree(tree.file.path)
-anom.data = anomalyZone(tree = test.tree,
-                        outgroups = outgroup.taxa)
-```
-
-Alternatively, to read the file in directly from a file path:
-
-```r
-anom.data = anomalyZone(tree = tree.file.path,
-                        outgroups = outgroup.taxa)
-```
-
-Parameter explanations: 
-
-```r
-tree = tree file from ASTRAL-III read into R as a phylo object or a file path to this tree. 
-outgroups = your outgroup taxa for rooting the tree
-```
-
-4) When you have collected the data for the anomaly zone across the tree, you can view the data.frame that contains the nodes and branches where the anomaly zone was detected. Additionally, you can plot the results on the phylogenetic tree: 
-
-```r
-#Estimated run time: 1 second
-plot.anomalyZone(tree = uce.tree,
-                 data = anom.data,
-                 outgroups = outgroup.taxa,
-                 save.file = NULL,
-                 tip.label.size = 0.5,
-                 node.label.size = 1,
-                 edge.width = 3)
-```
-
-Parameter explanations: 
-
-```r
-tree = tree file from ASTRAL-III read into R as a phylo object or a file path to a tree file
-data = the output data.frame from the anomalyZone function
-outgroups = your outgroup taxa for rooting the tree
-save.file = NULL or blank to not save a file; otherwise file name to save PDF
-tip.label.size = size of the tip labels, passed to the cex function of ape::plot
-node.label.size = size of the node labels, passed to the cex function of ape::nodelabels
-```
-
-![](/pics/az-example-plot.svg)
 
 
 
