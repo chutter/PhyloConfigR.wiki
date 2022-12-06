@@ -5,6 +5,12 @@ A) Create BPP input alignment
 
 ## A) Create BPP input alignment
 
+Input:
+- A directory of multiple sequence alignments
+- A tree file from IQTree or any program that makes trees readable into R
+- A population IMAP file. If one is not provided, the function will create one with population equal to sample. 
+
+
 1) first install and load the R package. Its a good idea to install new (or check) every time as this package is being updated frequently. 
 
 ```r
@@ -13,7 +19,7 @@ library(PhyloConfigR)
 
 ```
 
-2) Second, you will want all your alignments in a single directory saved in Phylip format. If you have a population file already made, include the path to that as well. 
+2) Second, you will want all your alignments in a single directory saved in Phylip format. If you have a population file already made, include the path to that as well. A tree file that can be read by the R package ape read.tree function is needed. This tree file is converted to BPP format and printed as a string to be saved to file. This tree string is then copied and pasted into the configuration file when a starting tree is needed.
 
 Situation 1. Population file provided so an IMAP file is not created. 
 
