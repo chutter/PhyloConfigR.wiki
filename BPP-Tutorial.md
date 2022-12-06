@@ -33,7 +33,7 @@ Situation 2. No population file, name each population with the sample name. The 
 generateBPP(alignment.directory = directory/to/alignments,
             tree.file = path/to/tree/file,
             population.file = path/to/population/file,
-            outgroups = c("taxa_1"),
+            outgroups = c("taxa_1", "taxa_2"),
             output.name = "bpp-alignment",
             population.file = "sample",
             overwrite = FALSE)
