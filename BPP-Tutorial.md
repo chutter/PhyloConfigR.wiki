@@ -45,7 +45,7 @@ Situation 3. No population file, each sample is a single population. Each sample
 generateBPP(alignment.directory = directory/to/alignments,
             tree.file = path/to/tree/file,
             population.file = path/to/population/file,
-            outgroups = c("taxa_1"),
+            outgroups = c("taxa_1", "taxa_2", "taxa_3"),
             output.name = "bpp-alignment",
             population.file = "letter",
             overwrite = FALSE)
