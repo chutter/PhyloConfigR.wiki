@@ -35,7 +35,7 @@ generateBPP(alignment.directory = directory/to/alignments,
             population.file = path/to/population/file,
             outgroups = c("taxa_1"),
             output.name = "bpp-alignment",
-            population.file = "letter",
+            population.file = "sample",
             overwrite = FALSE)
 ```
 
