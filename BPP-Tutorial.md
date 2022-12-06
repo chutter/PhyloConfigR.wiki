@@ -11,6 +11,7 @@ Input:
 - A population IMAP file. If one is not provided, the function will create one with population equal to sample. 
 
 
+
 1) first install and load the R package. Its a good idea to install new (or check) every time as this package is being updated frequently. 
 
 ```r
