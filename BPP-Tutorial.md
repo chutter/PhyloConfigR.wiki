@@ -1,6 +1,6 @@
 # Contents
 
-A) Create BPP input alignment
+### A) Create BPP input alignment
 
 
 ## A) Create BPP input alignment
