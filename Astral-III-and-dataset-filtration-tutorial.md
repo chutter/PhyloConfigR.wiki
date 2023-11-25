@@ -236,9 +236,7 @@ for (i in 1:length(datasets)){
 ```
 
 
-## C) Alignment and genetree dataset filtration 
-
-The anomaly zone occurs when there are extreme cases of ILS and the most common gene tree topology does not match the true species tree. Species tree methods are designed to take into account ILS, however, they were not designed to take gene tree estimation error into account. The publication that introduces this R package shows that filtering of gene trees based on features of the alignment can result in better supported species trees and less gene tree species discordance. Importantly, filtering can aid in removing anomaly zones from species trees. 
+## C) Alignment filtration 
 
 1) To begin, you will first need a folder of alignments in phylip format and a folder of gene trees from IQTREE (other programs will probably work; if not, let me know and I can add them in). Create your working directory first (or use an existing directory). tree.files and align.files link to the gene tree files and alignments that estimated them. The names must match between the genes and alignments (except for the file extension). 
 
@@ -246,7 +244,6 @@ The anomaly zone occurs when there are extreme cases of ILS and the most common 
 ```r
 library(PhyloConfigR)
 work.dir = "WorkingDirectory"
-tree.files = "WorkingDirectory/gene-trees"
 align.files = "WorkingDirectory/alignments"
 ```
 
@@ -257,6 +254,15 @@ filter.length = c(100, 500, 1000, 1500, 2000, 2500) #number of base pairs
 filter.sample = c(0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1) #proportion samples
 filter.prop.pis = c(0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1) #proportion pis
 filter.count.pis = c(10, 50, 100, 150, 200, 250, 300, 350, 400, 450, 500) #count of pis
+```
+
+This is for many different filtered datasets, for a single filtered dataset you can use:
+
+```r
+filter.length = c(100) #number of base pairs
+filter.sample = c(0.5) #proportion samples (higher, more samples filtered out)
+filter.prop.pis = c(0.1) #proportion pis (higher, less informative alignments filtered out)
+filter.count.pis = c(10) #count of pis (lower, less informative alignments filtered out)
 ```
 
 3) To obtain a table of statistics for each alignment, run the summarizeAlignments function. The inputs are the alignment directory path and the file export name. This function is general and can be used for other purposes. 
